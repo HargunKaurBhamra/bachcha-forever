@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Story 🎬</title>
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:white;
+  font-family:Georgia,serif;
+  overflow:hidden;
+}
+
+/* Cinematic black bars */
+body::before, body::after{
+  content:"";
+  position:fixed;
+  left:0;
+  width:100%;
+  height:60px;
+  background:black;
+  z-index:10;
+}
+body::before{top:0;}
+body::after{bottom:0;}
+
+/* LOCK SCREEN */
+#lockScreen{
+  position:fixed;
+  inset:0;
+  background:black;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:1000;
+}
+
+input{
+  padding:10px;
+  margin-top:15px;
+  background:black;
+  color:white;
+  border:1px solid white;
+  text-align:center;
+}
+
+button{
+  margin-top:15px;
+  padding:10px 20px;
+  background:white;
+  color:black;
+  border:none;
+  cursor:pointer;
+}
+
+.hint{
+  font-size:13px;
+  opacity:.6;
+  margin-top:10px;
+}
+
+/* scenes */
+.scene{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:60px 40px;
+  opacity:0;
+  transition:opacity 3s ease;
+}
+
+.scene.active{
+  opacity:1;
+}
+
+.big{
+  font-size:32px;
+  letter-spacing:2px;
+}
+
+.small{
+  font-size:17px;
+  margin-top:20px;
+  opacity:.8;
+  line-height:1.6;
+}
+
+/* Countdown */
+#countdown{
+  font-size:80px;
+  letter-spacing:5px;
+}
+
+/* Final */
+#final{
+  flex-direction:column;
+}
+
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:#ff4d6d;
+  animation:float 8s linear infinite;
+}
+
+@keyframes float{
+  to{
+    transform:translateY(-900px);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lockScreen">
+  <h2>🔐 This Story Is Private</h2>
+  <p class="hint">
+    the day you proposed me 💞<br>
+    (eg- 00/00/0000)
+  </p>
+  <input type="text" id="code" placeholder="DD/MM/YYYY">
+  <button onclick="unlock()">Enter</button>
+  <p id="error"></p>
+</div>
+
+<!-- STORY SCENES -->
+
+<div class="scene" id="s1"><div class="big">Some people enter your life…</div></div>
+<div class="scene" id="s2"><div class="big">And everything changes.</div></div>
+<div class="scene" id="s3"><div class="big">05/05/2023</div></div>
+<div class="scene" id="s4"><div class="small">You didn’t just propose… you promised.</div></div>
+<div class="scene" id="s5"><div class="big">From strangers…</div></div>
+<div class="scene" id="s6"><div class="big">To something I never want to lose.</div></div>
+<div class="scene" id="s7"><div class="small">Through fear. Through doubts. Through everything.</div></div>
+<div class="scene" id="s8"><div class="big">You stayed.</div></div>
+<div class="scene" id="s9"><div class="big">And I’m still here.</div></div>
+
+<!-- COUNTDOWN -->
+<div class="scene" id="countScene">
+  <div id="countdown">3</div>
+</div>
+
+<!-- FINAL -->
+<div class="scene" id="final">
+  <div class="big">So tell me…</div>
+  <div class="big">Will you stay?</div>
+  <button onclick="forever()">YES 💍</button>
+  <div id="foreverText"></div>
+</div>
+
+<audio autoplay loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3">
+</audio>
+
+<script>
+function unlock(){
+  if(document.getElementById("code").value==="05/05/2023"){
+    document.getElementById("lockScreen").style.display="none";
+    startStory();
+  }else{
+    document.getElementById("error").innerText="Wrong date… try again 💔";
+  }
+}
+
+let scenes=["s1","s2","s3","s4","s5","s6","s7","s8","s9","countScene","final"];
+let i=0;
+
+function startStory(){
+  showScene();
+}
+
+function showScene(){
+  if(i>0){
+    document.getElementById(scenes[i-1]).classList.remove("active");
+  }
+
+  if(i<scenes.length){
+    document.getElementById(scenes[i]).classList.add("active");
+
+    if(scenes[i]==="countScene"){
+      startCountdown();
+    }
+
+    i++;
+
+    if(i<scenes.length && scenes[i-1]!=="countScene"){
+      setTimeout(showScene,5000);
+    }
+  }
+}
+
+function startCountdown(){
+  let count=3;
+  let cd=document.getElementById("countdown");
+  let interval=setInterval(()=>{
+    count--;
+    if(count>0){
+      cd.innerText=count;
+    }else{
+      clearInterval(interval);
+      setTimeout(showScene,2000);
+    }
+  },2000);
+}
+
+function forever(){
+  document.getElementById("foreverText").innerHTML=
+  "<h2>He said YES ❤️</h2><p>Then this isn’t just a love story… it’s our forever.</p>";
+
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),8000);
+  },300);
+}
+</script>
+
+</body>
+</html>
